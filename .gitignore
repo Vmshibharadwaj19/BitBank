@@ -31,3 +31,15 @@ build/
 
 ### VS Code ###
 .vscode/
+
+# Terraform working directories
+**/.terraform/**
+
+# Terraform state files
+*.tfstate
+*.tfstate.*
+errored.tfstate
+
+# Terraform crash logs
+crash.log
+crash.*.log
