@@ -43,3 +43,10 @@ errored.tfstate
 # Terraform crash logs
 crash.log
 crash.*.log
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+crash.*.log
