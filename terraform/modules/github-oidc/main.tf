@@ -15,9 +15,9 @@ resource "aws_iam_role" "github_actions" {
       Action = "sts:AssumeRoleWithWebIdentity"
       Condition = {
         StringEquals = {
-          "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
-          "token.actions.githubusercontent.com:sub" = "repo:${var.github_org}/${var.github_repo}:ref:refs/heads/main"
-        }
+  "token.actions.githubusercontent.com:aud" = "sts.amazonaws.com"
+   "token.actions.githubusercontent.com:sub" = "repo:${var.github_org}/${var.github_repo}:ref:refs/heads/main"
+}
       }
     }]
   })
@@ -54,13 +54,15 @@ resource "aws_iam_role_policy" "github_deployment" {
       },
       {
         Effect = "Allow"
-        Action = [
-          "codedeploy:CreateDeployment",
-          "codedeploy:GetDeployment",
-          "codedeploy:GetDeploymentConfig",
-          "codedeploy:GetApplication",
-          "codedeploy:GetDeploymentGroup"
-        ]
+      Action = [
+  "codedeploy:CreateDeployment",
+  "codedeploy:RegisterApplicationRevision",
+  "codedeploy:GetDeployment",
+  "codedeploy:GetDeploymentConfig",
+  "codedeploy:GetApplication",
+  "codedeploy:GetDeploymentGroup",
+  "codedeploy:GetApplicationRevision"
+]
         Resource = "*"
       }
     ]
