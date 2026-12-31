@@ -56,7 +56,7 @@ jobs:
           mkdir -p deployment/backend deployment/frontend
           cp target/*.jar deployment/backend/app.jar
           cp -r frontend/build/. deployment/frontend/
-          cp appspec.yml deployment/
+          cp appsec.yml deployment/
           cp -r scripts deployment/
           chmod +x deployment/scripts/*.sh
 
