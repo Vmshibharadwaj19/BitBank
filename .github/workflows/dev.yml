@@ -46,6 +46,8 @@ jobs:
 
       - name: Build React frontend
         working-directory: frontend
+        env:
+          CI: "false"
         run: |
           npm ci
           npm run build
@@ -55,7 +57,7 @@ jobs:
           mkdir -p deployment/backend deployment/frontend
           cp target/*.jar deployment/backend/app.jar
           cp -r frontend/build/. deployment/frontend/
-          cp appspec.yml deployment/
+          cp appsec.yml deployment/
           cp -r scripts deployment/
 
       - name: Create deployment archive
