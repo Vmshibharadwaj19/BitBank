@@ -57,19 +57,40 @@ jobs:
           mkdir -p deployment/backend deployment/frontend
           cp target/*.jar deployment/backend/app.jar
           cp -r frontend/build/. deployment/frontend/
-          cp appsec.yml deployment/
+          cp appspec.yml deployment/
           cp -r scripts deployment/
+          chmod +x deployment/scripts/*.sh
 
       - name: Create deployment archive
         run: |
           cd deployment
           zip -r ../bitbank-deployment.zip .
 
+      - name: Verify GitHub OIDC claims
+        uses: actions/github-script@v7
+        with:
+          script: |
+            const token = await core.getIDToken('sts.amazonaws.com');
+            const claims = JSON.parse(
+              Buffer.from(token.split('.')[1], 'base64url').toString()
+            );
+
+            core.info(`issuer: ${claims.iss}`);
+            core.info(`sub: ${claims.sub}`);
+            core.info(`aud: ${claims.aud}`);
+            core.info(`repository: ${claims.repository}`);
+            core.info(`repository_id: ${claims.repository_id}`);
+            core.info(`repository_owner_id: ${claims.repository_owner_id}`);
+            core.info(`ref: ${claims.ref}`);
+
       - name: Configure AWS credentials using OIDC
         uses: aws-actions/configure-aws-credentials@v4
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
 
       - name: Upload artifact to S3
         run: |
@@ -83,3 +104,4 @@ jobs:
             --deployment-group-name "$CODEDEPLOY_GROUP" \
             --s3-location bucket="$S3_BUCKET",key="releases/${GITHUB_SHA}.zip",bundleType=zip \
             --description "BitBank deployment ${GITHUB_SHA}"
+
