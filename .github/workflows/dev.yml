@@ -1,3 +1,4 @@
+```yaml
 name: BitBank CI/CD
 
 on:
@@ -74,9 +75,12 @@ jobs:
               Buffer.from(token.split('.')[1], 'base64url').toString()
             );
 
+            core.info(`issuer: ${claims.iss}`);
             core.info(`sub: ${claims.sub}`);
             core.info(`aud: ${claims.aud}`);
             core.info(`repository: ${claims.repository}`);
+            core.info(`repository_id: ${claims.repository_id}`);
+            core.info(`repository_owner_id: ${claims.repository_owner_id}`);
             core.info(`ref: ${claims.ref}`);
 
       - name: Configure AWS credentials using OIDC
@@ -84,6 +88,9 @@ jobs:
         with:
           role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
           aws-region: ${{ env.AWS_REGION }}
+
+      - name: Verify AWS identity
+        run: aws sts get-caller-identity
 
       - name: Upload artifact to S3
         run: |
@@ -97,3 +104,4 @@ jobs:
             --deployment-group-name "$CODEDEPLOY_GROUP" \
             --s3-location bucket="$S3_BUCKET",key="releases/${GITHUB_SHA}.zip",bundleType=zip \
             --description "BitBank deployment ${GITHUB_SHA}"
+```
