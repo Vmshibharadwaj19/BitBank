@@ -16,3 +16,7 @@ output "rds_endpoint" {
 output "db_secret_arn" {
   value = module.database.db_secret_arn
 }
+output "github_actions_role_arn" {
+  description = "IAM role ARN for GitHub Actions OIDC"
+  value       = module.github_oidc.github_actions_role_arn
+}

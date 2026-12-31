@@ -57,3 +57,19 @@ module "compute" {
 
   db_secret_arn = module.database.db_secret_arn
 }
+module "deployment" {
+  source = "../../modules/deployment"
+
+  artifact_bucket_name = "bitbank-deployment-artifacts-126119523611-ap-southeast-2"
+
+  instance_name = "bitbank-server"
+
+  ec2_role_name = module.compute.ec2_role_name
+}
+module "github_oidc" {
+  source = "../../modules/github-oidc"
+
+  github_org          = "Vmshibharadwaj19"
+  github_repo         = "BitBank"
+  artifact_bucket_arn = module.deployment.artifact_bucket_arn
+}
