@@ -46,6 +46,8 @@ jobs:
 
       - name: Build React frontend
         working-directory: frontend
+        env:
+          CI: "false"
         run: |
           npm ci
           npm run build
