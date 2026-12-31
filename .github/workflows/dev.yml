@@ -1,4 +1,4 @@
-```yaml
+
 name: BitBank CI/CD
 
 on:
@@ -104,4 +104,4 @@ jobs:
             --deployment-group-name "$CODEDEPLOY_GROUP" \
             --s3-location bucket="$S3_BUCKET",key="releases/${GITHUB_SHA}.zip",bundleType=zip \
             --description "BitBank deployment ${GITHUB_SHA}"
-```
+
