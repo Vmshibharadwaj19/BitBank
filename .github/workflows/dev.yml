@@ -1,0 +1,84 @@
+
+name: BitBank CI/CD
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  id-token: write
+  contents: read
+
+env:
+  AWS_REGION: ap-southeast-2
+  S3_BUCKET: bitbank-deployment-artifacts-126119523611-ap-southeast-2
+  CODEDEPLOY_APP: bitbank-application
+  CODEDEPLOY_GROUP: bitbank-dev
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Configure AWS credentials using OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Set up Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: maven
+
+      - name: Build Spring Boot backend
+        working-directory: backend
+        run: |
+          chmod +x mvnw
+          ./mvnw -DskipTests clean package
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Build React frontend
+        working-directory: frontend
+        run: |
+          npm ci
+          npm run build
+
+      - name: Prepare deployment bundle
+        run: |
+          mkdir -p deployment/backend deployment/frontend
+          cp backend/target/*.jar deployment/backend/app.jar
+          cp -r frontend/build/. deployment/frontend/
+          cp appspec.yml deployment/
+          cp -r scripts deployment/
+
+      - name: Create deployment archive
+        run: |
+          cd deployment
+          zip -r ../bitbank-deployment.zip .
+
+      - name: Upload artifact to S3
+        run: |
+          aws s3 cp bitbank-deployment.zip \
+            s3://${S3_BUCKET}/releases/${GITHUB_SHA}.zip
+
+      - name: Deploy with AWS CodeDeploy
+        run: |
+          aws deploy create-deployment \
+            --application-name "$CODEDEPLOY_APP" \
+            --deployment-group-name "$CODEDEPLOY_GROUP" \
+            --s3-location bucket="$S3_BUCKET",key="releases/${GITHUB_SHA}.zip",bundleType=zip \
+            --description "BitBank deployment ${GITHUB_SHA}"
